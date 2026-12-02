@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Content Tracker</title>
+<meta name="description" content="A light, brand-neutral social media content tracker with post previews and client-ready PDF export.">
+<style>
+:root{--bg:#FAF6EC;--sf:#FFFDF8;--soft:#F3ECDB;--tx:#3b3426;--mu:#8b8372;--ln:#e8dfca;--pri:#3d4f5c;--acc:#d98b4e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button,select,input,textarea{font:inherit;color:inherit}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}.lg{width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:13px;overflow:hidden}.lg img{width:100%;height:100%;object-fit:cover}
+.mn{display:flex;align-items:center;gap:6px}.mn h1{font-size:18px;margin:0 6px;min-width:150px;text-align:center;font-weight:600}
+.btn{border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:5px 13px;cursor:pointer}.btn:hover{background:var(--soft)}.btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.btn.g{border:0;background:none;color:var(--mu)}
+.tabs{display:flex;gap:2px;background:var(--soft);padding:3px;border-radius:20px}.tabs button{border:0;background:none;border-radius:16px;padding:4px 14px;cursor:pointer;color:var(--mu)}.tabs button.on{background:var(--sf);color:var(--tx);font-weight:600;box-shadow:0 1px 2px #0001}
+.sub{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 24px}.sub .th{flex:1;min-width:220px;border:0;border-bottom:1px dashed var(--ln);background:none;padding:4px 2px}
+select,input[type=text],input[type=url],input[type=date],input[type=time],input[type=number],textarea{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:6px 9px}
+.pill{font-size:12px;color:var(--mu);background:var(--soft);border-radius:20px;padding:2px 10px}
+main{padding:6px 24px 40px;max-width:1240px;margin:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(112px,1fr));gap:6px;overflow-x:auto}.dow{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;padding:2px 4px}
+.day{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-height:112px;padding:6px;display:flex;flex-direction:column;gap:4px}.day.out{opacity:.4;background:none}.day small{color:var(--mu)}
+.addb{position:absolute;top:3px;right:6px;border:0;background:none;color:var(--acc);cursor:pointer;font-size:12px;opacity:0}.day:hover .addb{opacity:1}@media(hover:none){.addb{opacity:.6}}
+.chip{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--c);background:var(--soft);border-radius:7px;padding:3px 6px;cursor:pointer;font-size:11.5px;line-height:1.25}.chip b{display:block;font-weight:600}.chip span{color:var(--mu)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;align-items:start}.col{background:var(--soft);border-radius:14px;padding:10px;min-height:160px}.col h3{margin:0 0 8px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between}
+.card{background:var(--sf);border-left:3px solid var(--c);border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:pointer}.card b{display:block}.card small{color:var(--mu)}
+.badge{display:inline-block;font-size:11px;border-radius:20px;padding:0 8px;background:var(--soft);color:var(--mu);margin:2px 3px 0 0}.badge.g{background:#e3f0dc;color:#4b7a38}.badge.w{background:#fbe7cc;color:#9a5a12}
+table{width:100%;border-collapse:collapse;background:var(--sf);border-radius:12px;overflow:hidden}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln)}th{font-size:11px;color:var(--mu);text-transform:uppercase}tr[data-id]{cursor:pointer}tr[data-id]:hover{background:var(--soft)}.tw{overflow-x:auto}
+h2{font-size:14px;color:var(--mu);margin:26px 0 8px;font-weight:600}.mu{color:var(--mu);font-size:12.5px}
+.dz{display:block;border:2px dashed var(--ln);border-radius:14px;padding:16px;text-align:center;cursor:pointer;color:var(--mu);background:var(--sf)}.dz:hover{border-color:var(--acc)}
+.modal{position:fixed;inset:0;background:#3b34268a;z-index:50;display:flex;justify-content:center;overflow:auto;padding:16px}.mb{background:var(--bg);border-radius:18px;width:100%;max-width:1080px;margin:auto}
+.mh{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);border-radius:18px 18px 0 0;z-index:5}.mh h3{margin:0;font-size:15px;flex:1;font-weight:600}
+.mg{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:20px;padding:18px}@media(max-width:820px){.mg{grid-template-columns:1fr}}
+.pn{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow:hidden;align-self:start}.pt{display:flex;border-bottom:1px solid var(--ln)}.pt button{flex:1;border:0;background:none;padding:10px;color:var(--mu);cursor:pointer}.pt button.on{color:var(--tx);font-weight:600;box-shadow:inset 0 -2px var(--acc)}
+.pc{padding:14px;display:grid;gap:10px}.f label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin-bottom:3px}.f input,.f textarea,.f select{width:100%}.f textarea{min-height:80px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgb{border:1px dashed var(--ln);border-radius:12px;padding:10px;display:grid;gap:6px}.pgb.cur{border-color:var(--acc)}.chk{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--ln)}
+.fb{background:var(--sf);border:1px solid var(--ln);border-radius:14px;overflow:hidden}.fbh{display:flex;gap:9px;align-items:center;padding:10px 12px}.fbh .lg{width:38px;height:38px}.fbh small{display:block;color:var(--mu);font-size:12px}
+.cap{padding:0 12px 10px;white-space:pre-wrap;word-break:break-word;max-height:4.4em;overflow:hidden}.cap.open{max-height:none}.ht{color:#2d6cdf}.more{background:none;border:0;color:var(--mu);padding:0 12px 10px;cursor:pointer}
+.acts{display:flex;justify-content:space-around;border-top:1px solid var(--ln);padding:8px;color:var(--mu);font-size:13px}.rx{padding:6px 12px;color:var(--mu);font-size:12.5px}
+.sl{container-type:inline-size;position:relative;aspect-ratio:1;overflow:hidden;color:#fff;background:linear-gradient(150deg,var(--pri),#1f2a31)}.sl.reel{aspect-ratio:9/16}.sl .bg{position:absolute;inset:0;background:var(--img) center/cover}.sl .bg.on:after{content:"";position:absolute;inset:0;background:linear-gradient(#1f2a31cc,#1f2a31ee)}.sl .bg.ov1:after{opacity:.45}.sl .bg.ov0:after{display:none}.sl.nt .bd,.sl.nt .top2,.sl.nt .ft,.sl.nt .cta{display:none}
+.top2{position:absolute;left:5cqw;right:5cqw;top:4cqw;display:flex;justify-content:space-between;font-size:2.5cqw;letter-spacing:.14em;font-weight:700;opacity:.9}.bd{position:absolute;left:6cqw;right:6cqw;top:13cqw;bottom:15cqw;display:flex;flex-direction:column;justify-content:center;gap:2.4cqw;overflow:hidden}.sl.reel .bd{top:22cqw;bottom:34cqw}
+.sh{font-size:7cqw;font-weight:800;line-height:1.12}.ss{font-size:3.9cqw;color:var(--acc);font-weight:700;line-height:1.25;filter:brightness(1.15)}.sb{font-size:3.2cqw;line-height:1.4;opacity:.92;white-space:pre-line}.sl.static .sh{font-size:6cqw}.sl.static .sb{font-size:2.9cqw}.sl.reel .sh{font-size:9cqw}.sl.reel .ss{font-size:5cqw}.sl.reel .sb{display:none}
+.cta{position:absolute;left:5cqw;right:5cqw;bottom:4cqw;background:var(--acc);color:#fff;border-radius:2cqw;padding:2cqw 3cqw;font-size:2.7cqw;font-weight:700;line-height:1.3}.cta u{display:block;text-decoration:none;font-size:2.2cqw;opacity:.85;margin-top:.6cqw}.sl.reel .cta{bottom:16cqw;font-size:4cqw}.sl.reel .cta u{font-size:3cqw}
+.ft{position:absolute;left:6cqw;right:6cqw;bottom:5cqw;font-size:2.6cqw;opacity:.8;display:flex;justify-content:space-between}
+.track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px;scrollbar-width:none}.track::-webkit-scrollbar{display:none}.track .sl{flex:0 0 86%;scroll-snap-align:center;border-radius:10px}
+.dots{display:flex;justify-content:center;gap:5px;padding:8px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--ln)}.dots i.on{background:var(--acc)}
+.stage{background:#2a2620;padding:14px;display:flex;justify-content:center}.phone{width:250px;border-radius:22px;overflow:hidden;position:relative;border:3px solid #4a443a}.ov{position:absolute;left:10px;right:44px;bottom:8px;color:#fff;font-size:11px;line-height:1.3;z-index:3}.ov p{margin:3px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.side{position:absolute;right:8px;bottom:40px;color:#fff;display:flex;flex-direction:column;gap:12px;z-index:3}
+.pl{position:absolute;inset:auto 0 0;height:4px;background:#fff4;z-index:4}.pl i{display:block;height:100%;background:var(--acc);width:0}.pb{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;background:#000a;color:#fff;border:0;border-radius:20px;padding:4px 14px;cursor:pointer}
+.sc{display:flex;gap:4px;margin:8px;flex-wrap:wrap;justify-content:center}.sc button{border:1px solid var(--ln);background:var(--sf);border-radius:14px;padding:1px 9px;cursor:pointer;font-size:12px}.sc button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#rp{position:fixed;inset:0;background:#e9e2d0;z-index:80;overflow:auto;padding:0 0 40px}.rtool{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--ln);z-index:3}.rtool span{flex:1;color:var(--mu)}
+.rpage{background:#fff;color:#2c2a24;width:min(794px,94%);margin:18px auto;padding:36px 40px;border-radius:6px;box-shadow:0 2px 12px #0002}.rpage.cv{text-align:center;padding-top:110px;min-height:700px}.rpage h2{color:#2c2a24;font-size:22px;margin:4px 0 14px}.rh{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;border-bottom:1px solid var(--ln);padding-bottom:6px}
+.rg{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}.rd{font-size:12.5px}.rd b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-top:10px}.pg{display:grid;gap:6px;padding:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.pg .sl{break-inside:avoid}
+.rcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:9.5px}.rcal div{border:1px solid var(--ln);border-radius:4px;padding:3px;min-height:64px}.rcal .hd{border:0;min-height:0;color:var(--mu);text-transform:uppercase}.rcal p{margin:2px 0;border-left:2px solid var(--c);padding-left:3px;line-height:1.2}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;align-items:start}.gi{cursor:pointer}.gh{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;margin:0 4px 5px}
+.svb{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.svb input{flex:1;min-width:150px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 18px;border-radius:24px;z-index:99;max-width:90vw}
+@page{size:A4;margin:12mm}
+@media print{body>*:not(#rp){display:none!important}#rp{position:static!important;background:#fff!important;overflow:visible!important}.rtool{display:none!important}.rpage{box-shadow:none!important;margin:0!important;width:auto!important;padding:0!important;border-radius:0;break-after:page;page-break-after:always}.rpage:last-child{break-after:auto;page-break-after:auto}.rpage.cv{padding-top:80px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body>
+<div class="top"><div class="brand"><span class="lg" id="bl"></span><span id="bn"></span></div>
+<div class="mn"><button class="btn g" id="pm">‹</button><h1 id="mt"></h1><button class="btn g" id="nm">›</button><button class="btn" id="td">Today</button></div>
+<div class="tabs" id="tabs"></div><span style="flex:1"></span><button class="btn" id="imp">⬆ Import Excel</button><input type=file id=xf accept=".xlsx,.xlsm,.xls,.csv" hidden><button class="btn p" id="newp">+ New post</button><button class="btn" id="pdf">Export PDF</button><button class="btn" id="set">⚙ Settings</button></div>
+<div class="sub"><input type="text" class="th" id="theme" placeholder="Monthly theme or focus — type here"><span id="kp"></span><select id="ff"></select><select id="fp"></select><select id="fs"></select></div>
+<main id="main"></main><div id="mod"></div>
+<script>
+const ST=['Planned','In Production','Scheduled','Published'],AP=['For Review','Approved','Changes Requested'];
+const FC={'Static Graphic':'#6b8cae','Carousel':'#d98b4e','Reel':'#8e7cc3'},FI={'Static Graphic':'🖼️','Carousel':'🎠','Reel':'🎬'};
+const KEY='contentTracker.v1',MK=KEY+'.media';
+const DEF={brand:'Your Brand',handle:'@yourbrand',cta:'Message us · yourbrand.com',pri:'#3d4f5c',acc:'#d98b4e',logo:'',pillars:['Brand Authority','Education','Product & Service','Proof & Case Studies','Behind the Scenes','Ask the Brand','Conversion','Community & Regional']};
+let DB={settings:{...DEF},themes:{},posts:[]},media={};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');DB={settings:{...DEF,...(o.settings||{})},themes:o.themes||{},posts:o.posts||[]}}catch(e){}
+try{media=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){}
+const T=new Date(),S={y:T.getFullYear(),m:T.getMonth(),view:'calendar',f:'all',pl:'all',st:'all',open:null,tab:'d',pi:0,more:false};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}},saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(media))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),mkey=()=>S.y+'-'+pad(S.m+1);
+const tm=t=>{const[h,m]=(t||'11:00').split(':').map(Number);return(h%12||12)+':'+pad(m)+(h<12?' AM':' PM')};
+const dl=d=>new Date(d+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}),dw=d=>new Date(d+'T00:00').toLocaleDateString('en-US',{weekday:'long'});
+const cap=t=>esc(t).replace(/(#\w+)/g,'<span class=ht>$1</span>'),byId=id=>DB.posts.find(p=>p.id==id),uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const set=()=>DB.settings,ph=p=>(p.caption.match(/\[[A-Z][^\]]*\]/g)||[]).length;
+const monthPosts=()=>DB.posts.filter(p=>p.date&&p.date.startsWith(mkey())),ideas=()=>DB.posts.filter(p=>!p.date&&p.mon==mkey());
+function apply(){const s=set(),r=document.documentElement.style;r.setProperty('--pri',s.pri);r.setProperty('--acc',s.acc);$('#bn').textContent=s.brand;$('#bl').innerHTML=av();
+ $('#fp').innerHTML='<option value=all>All pillars</option>'+s.pillars.map(f=>`<option>${esc(f)}</option>`).join('');$('#fp').value=S.pl}
+const av=()=>set().logo?`<img src="${set().logo}">`:esc((set().brand||'?')[0].toUpperCase());
+$('#ff').innerHTML='<option value=all>All formats</option>'+Object.keys(FC).map(f=>`<option>${f}</option>`).join('');
+$('#fs').innerHTML='<option value=all>All statuses</option>'+ST.map(f=>`<option>${f}</option>`).join('');
+['ff','fp','fs'].forEach((id,i)=>$('#'+id).onchange=e=>{S[['f','pl','st'][i]]=e.target.value;draw()});
+$('#theme').oninput=e=>{DB.themes[mkey()]=e.target.value;save()};
+const nav=d=>{S.m+=d;if(S.m>11){S.m=0;S.y++}if(S.m<0){S.m=11;S.y--}draw()};$('#pm').onclick=()=>nav(-1);$('#nm').onclick=()=>nav(1);$('#td').onclick=()=>{S.y=T.getFullYear();S.m=T.getMonth();draw()};
+$('#tabs').onclick=e=>{if(e.target.dataset.v){S.view=e.target.dataset.v;draw()}};
+function cd(p){return `<div class=card draggable=true style="--c:${FC[p.format]}" data-id="${p.id}"><small>${p.date?dl(p.date)+' · '+tm(p.time):'Unscheduled'}</small><b>${FI[p.format]} ${esc(p.topic)}</b><small>${esc(p.pillar)}</small><div><span class="badge ${p.approval=='Approved'?'g':''}">${p.approval}</span>${(p.revs||[]).length?`<span class=badge>Rev ${p.revs.length}</span>`:''}${ph(p)?`<span class="badge w">⚠ ${ph(p)} to fill</span>`:''}</div></div>`}
+function draw(){apply();const k=mkey(),all=monthPosts(),idea=ideas(),fl=p=>(S.f=='all'||p.format==S.f)&&(S.pl=='all'||p.pillar==S.pl)&&(S.st=='all'||p.status==S.st),v=all.filter(fl),n=f=>all.filter(f).length;
+ $('#mt').textContent=new Date(S.y,S.m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});$('#theme').value=DB.themes[k]||'';
+ $('#kp').innerHTML=[[all.length,'posts'],[n(p=>p.format=='Reel'),'reels'],[n(p=>p.approval=='Approved'),'approved'],[n(p=>p.status=='Published'),'published']].map(([a,b])=>`<span class=pill>${a} ${b}</span> `).join('');
+ $('#tabs').innerHTML=[['calendar','Calendar'],['board','Board'],['list','List'],['gallery','Preview']].map(([a,l])=>`<button class="${S.view==a?'on':''}" data-v=${a}>${l}</button>`).join('');
+ let h='';
+ if(S.view=='calendar'){const f=new Date(S.y,S.m,1),off=(f.getDay()+6)%7,dim=new Date(S.y,S.m+1,0).getDate(),wk=Math.ceil((off+dim)/7);
+  h='<div class=cal>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class=dow>${d}</div>`).join('');
+  for(let i=0;i<wk*7;i++){const d=new Date(S.y,S.m,1-off+i),id=iso(d),inm=d.getMonth()==S.m;
+   h+=`<div class="day ${inm?'':'out'}" data-d="${id}"><small>${d.getDate()}</small>${inm?`<button class=addb data-add="${id}">+ Add</button>`:''}`+v.filter(p=>p.date==id).map(p=>`<button class=chip draggable=true style="--c:${FC[p.format]}" data-id="${p.id}"><b>${FI[p.format]} ${esc(p.topic.slice(0,44))}</b><span>${tm(p.time)}</span></button>`).join('')+'</div>'}
+  h+='</div>'}
+ if(S.view=='board')h='<div class=board>'+ST.map(s=>`<div class=col data-s="${s}"><h3>${s}<span>${v.filter(p=>p.status==s).length}</span></h3>`+v.filter(p=>p.status==s).map(cd).join('')+'</div>').join('')+'</div>';
+ if(S.view=='list')h='<div class=tw><table><tr><th>Date<th>Format<th>Topic<th>Pillar<th>Status<th>Approval</tr>'+v.sort((a,b)=>a.date<b.date?-1:1).map(p=>`<tr data-id="${p.id}"><td>${dl(p.date)} · ${tm(p.time)}<td>${FI[p.format]} ${p.format}<td><b>${esc(p.topic)}</b><br><span class=mu>${esc(p.hook)}</span><td>${esc(p.pillar)}<td>${p.status}<td>${p.approval}</tr>`).join('')+'</table></div>';
+ if(S.view=='gallery')h=v.length?'<div class=gal>'+[...v].sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1).map(p=>`<div class=gi data-id="${p.id}"><div class=gh><span>${dl(p.date)} · ${dw(p.date)} · ${tm(p.time)}</span><span>${FI[p.format]} ${esc(p.pillar)}</span></div>${fb(p,'print')}</div>`).join('')+'</div>':'<p class=mu>No posts this month yet.</p>';
+ h+='<h2>Idea bin — unscheduled (drag onto a date)</h2>'+(idea.length?'<div class=board>'+idea.map(cd).join('')+'</div>':'<p class=mu>Nothing parked. Use “+ New post” to save an idea for this month.</p>');
+ if(!DB.posts.length)h='<label class=dz style="margin-bottom:14px">📄 Drop your Excel content calendar here (or click to browse) and it fills the tracker automatically.<br><span class=mu>Or click “+ Add” on any date to plan a post by hand. Add your brand in ⚙ Settings.</span><input type=file accept=".xlsx,.xlsm,.xls,.csv" hidden class=xin></label>'+h;
+ $('#main').innerHTML=h;
+ document.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>openP(e.dataset.id));
+ document.querySelectorAll('.card,.chip').forEach(e=>e.ondragstart=ev=>ev.dataTransfer.setData('t',e.dataset.id));
+ document.querySelectorAll('.day:not(.out)').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.style.outline='2px solid var(--acc)'};c.ondragleave=()=>c.style.outline='';c.ondrop=e=>{e.preventDefault();c.style.outline='';const p=byId(e.dataTransfer.getData('t'));if(p){p.date=c.dataset.d;p.mon=p.date.slice(0,7);save();draw()}}});
+ document.querySelectorAll('.col').forEach(c=>{c.ondragover=e=>e.preventDefault();c.ondrop=e=>{const p=byId(e.dataTransfer.getData('t'));if(p){p.status=c.dataset.s;save();draw()}}});
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=e=>{e.stopPropagation();openP(mk(b.dataset.add).id)})}
+function mk(date){const p={id:uid(),date:date||null,mon:date?date.slice(0,7):mkey(),time:'11:00',pillar:set().pillars[0],topic:'Untitled post',hook:'',format:'Static Graphic',goal:'',msg:'',caption:'',lang:'English',assets:[],checks:[],status:'Planned',approval:'For Review',link:'',team:'',pages:[{h:'Your headline',s:'',b:''}],ctaText:'',ctaBtn:'',ov:2};DB.posts.push(p);save();return p}
+// ---- graphics & previews
+function slide(p,i){const g=p.pages[i],n=p.pages.length,k=p.format=='Reel'?'reel':p.format=='Carousel'?'carousel':'static',im=media[p.id+'-'+i],cta=(k=='static'||i==n-1)&&p.ctaText;
+ return `<div class="sl ${k} ${p.nt&&im?'nt':''}" style="${im?`--img:url(${im})`:''}"><div class="bg ${im?'on ov'+(p.ov??2):''}"></div><div class=top2><span>${esc(set().brand.toUpperCase())}</span><span>${k=='static'?'':k=='reel'?(g.t?g.t[0]+'–'+g.t[1]+'s':''):(i+1)+'/'+n}</span></div><div class=bd><div class=sh>${esc(g.h)}</div>${g.s?`<div class=ss>${esc(g.s)}</div>`:''}<div class=sb>${esc(g.b)}</div></div>${cta?`<div class=cta>${esc(p.ctaText)}<u>${esc(p.ctaBtn||set().cta)}</u></div>`:`<div class=ft><span>${k=='carousel'&&i<n-1?'Swipe →':''}</span><span>${esc(set().handle)}</span></div>`}</div>`}
+function fb(p,mode){const k=p.format,pr=mode=='print';let m='';
+ if(pr)m=k=='Static Graphic'?slide(p,0):`<div class="pg ${k=='Reel'?'g3':'g2'}">${p.pages.map((_,i)=>slide(p,i)).join('')}</div>`;
+ else if(k=='Carousel')m=`<div class=track id=trk>${p.pages.map((_,i)=>slide(p,i)).join('')}</div><div class=dots>${p.pages.map((_,i)=>`<i class="${i==S.pi?'on':''}"></i>`).join('')}</div>`;
+ else if(k=='Reel')m=`<div class=stage><div class=phone><button class=pb id=pb>▶ Play</button>${slide(p,S.pi)}<div class=side><span>♥</span><span>💬</span><span>↗</span></div><div class=ov><b>${esc(set().brand)} · Follow</b><p>${esc(p.caption)}</p></div><div class=pl><i id=pr></i></div></div></div><div class=sc>${p.pages.map((g,i)=>`<button data-s=${i} class="${i==S.pi?'on':''}">${i+1}</button>`).join('')}</div>`;
+ else m=slide(p,0);
+ return `<div class=fb><div class=fbh><span class=lg>${av()}</span><div><b>${esc(set().brand)}</b><small>${p.date?dl(p.date)+' at '+tm(p.time):'Unscheduled'} · 🌐</small></div></div><div class="cap ${S.more||pr?'open':''}">${cap(p.caption)||'<span class=mu>Caption goes here…</span>'}</div>${S.more||pr?'':'<button class=more id=mr>…See more</button>'}${m}${pr?'':'<div class=rx>Reactions appear once live</div>'}<div class=acts><span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div></div>`}
+let tmr=null;
+function preview(p){clearInterval(tmr);const sc=$('#trk')?.scrollLeft||0;$('#pv').innerHTML=fb(p,'live');
+ if($('#mr'))$('#mr').onclick=()=>{S.more=true;preview(p)};
+ const t=$('#trk');if(t){t.scrollLeft=sc;t.onscroll=()=>{const i=Math.round(t.scrollLeft/(t.children[0].offsetWidth+8));document.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j==i));S.pi=Math.min(i,p.pages.length-1)}}
+ document.querySelectorAll('.sc button').forEach(b=>b.onclick=()=>{S.pi=+b.dataset.s;preview(p)});
+ if($('#pb'))$('#pb').onclick=()=>{if(tmr){clearInterval(tmr);tmr=null;$('#pb').textContent='▶ Play';return}let t=0;const tot=p.pages[p.pages.length-1].t?.[1]||30;$('#pb').textContent='❚❚ Pause';
+  tmr=setInterval(()=>{t=(t+.1)%tot;const i=Math.max(0,p.pages.findIndex(g=>g.t&&t>=g.t[0]&&t<g.t[1]));if(i!=S.pi){S.pi=i;$('.phone .sl').outerHTML=slide(p,i);document.querySelectorAll('.sc button').forEach((b,j)=>b.classList.toggle('on',j==i))}$('#pr').style.width=t/tot*100+'%'},100)}}
+// ---- editor
+function openP(id){S.open=id;S.tab='d';S.pi=0;S.more=false;modal()}
+const sig=p=>JSON.stringify(p)+p.pages.map((_,i)=>(media[p.id+'-'+i]||'').length).join(',');
+function saveP(p,quiet){const note=($('#rn')?.value||'').trim();p.revs=p.revs||[];if(p.saved&&(sig(p)!==S.snap||note))p.revs.push({at:new Date().toISOString(),note});p.saved=new Date().toISOString();S.snap=sig(p);save();saveM();if(!quiet&&$('#svm')){$('#svm').textContent='Saved ✓ '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('#rn').value='';if(S.tab=='d')panel(p)}}
+function closeM(){clearInterval(tmr);const p=byId(S.open);if(p&&p.date){S.y=+p.date.slice(0,4);S.m=+p.date.slice(5,7)-1}$('#mod').innerHTML='';draw()}
+function modal(){const p=byId(S.open),vl=monthPosts().sort((a,b)=>a.date<b.date?-1:1),ix=vl.indexOf(p);
+ $('#mod').innerHTML=`<div class=modal id=ov><div class=mb><div class=mh><button class=btn id=pv0>←</button><button class=btn id=nx>→</button><h3>${FI[p.format]} ${esc(p.topic)}</h3><button class=btn id=dup>Duplicate</button><button class=btn id=del>Delete</button><button class="btn p" id=x>Save &amp; close</button></div><div class=mg><div><div id=pv></div><div class=svb><input type=text id=rn placeholder="Revision note (optional): what changed?"><button class="btn p" id=sv>💾 Save</button><span class=mu id=svm></span></div></div><div class=pn><div class=pt>${[['d','Details'],['c','Graphic copy'],['a','Assets ('+p.checks.filter(Boolean).length+'/'+p.assets.length+')']].map(([k,l])=>`<button data-t=${k} class="${S.tab==k?'on':''}">${l}</button>`).join('')}</div><div class=pc id=pc></div></div></div></div></div>`;
+ const go=d=>{const q=vl[ix+d];if(q)openP(q.id)};$('#pv0').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);S.snap=sig(p);$('#x').onclick=()=>{saveP(p,true);closeM()};$('#sv').onclick=()=>saveP(p);$('#ov').onclick=e=>{if(e.target.id=='ov')closeM()};
+ document.querySelectorAll('.pt button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;panel(p);document.querySelectorAll('.pt button').forEach(x=>x.classList.toggle('on',x==b))});panel(p);preview(p)}
+const nextT=p=>{const l=p.pages[p.pages.length-1]?.t;return l?[l[1],l[1]+5]:[0,5]};
+const fixPages=p=>{if(!p.pages.length)p.pages.push({h:'',s:'',b:''});if(p.format=='Reel'){let t=0;p.pages.forEach(g=>{if(!g.t)g.t=[t,t+5];t=g.t[1]})}};
+const firstEmpty=p=>{let i=0;while(i<p.pages.length&&media[p.id+'-'+i])i++;return i};
+const comp=(f,max=1000)=>new Promise(res=>{const r=new FileReader;r.onload=()=>{const im=new Image;im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.74))};im.src=r.result};r.readAsDataURL(f)});
+async function addFiles(p,files,start){const fs=[...files].filter(f=>f.type.startsWith('image/'));let i=start;for(const f of fs){if(p.format=='Static Graphic'&&i>0)break;while(i>=p.pages.length)p.pages.push({h:'',s:'',b:'',...(p.format=='Reel'?{t:nextT(p)}:{})});media[p.id+'-'+i]=await comp(f);i++}saveM();save();S.pi=Math.max(0,Math.min(i-1,p.pages.length-1));if(S.tab=='c')panel(p);preview(p)}
+function rmPage(p,i){if(p.pages.length<2)return;const k=j=>p.id+'-'+j,n=p.pages.length;p.pages.splice(i,1);for(let j=i;j<n;j++){if(media[k(j+1)])media[k(j)]=media[k(j+1)];else delete media[k(j)]}delete media[k(n-1)];S.pi=0;save();saveM()}
+function conf(b,l,fn){if(b.dataset.s){delete b.dataset.s;fn()}else{b.dataset.s=1;const o=b.textContent;b.textContent=l;setTimeout(()=>{if(b.isConnected){b.textContent=o;delete b.dataset.s}},3000)}}
+function panel(p){const c=$('#pc'),sel=(a,v,k)=>`<select data-k=${k}>${a.map(o=>`<option ${o==v?'selected':''}>${esc(o)}</option>`).join('')}</select>`,F=(l,x)=>`<div class=f><label>${l}</label>${x}</div>`,inp=(k,t='text')=>`<input type=${t} data-k=${k} value="${esc(p[k])}">`,pl=set().pillars.includes(p.pillar)?set().pillars:[...set().pillars,p.pillar];
+ const pv=$('#pv');pv.ondragover=e=>e.preventDefault();pv.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(p,e.dataTransfer.files,p.format=='Static Graphic'?0:S.pi)};
+ $('#del').onclick=e=>conf(e.target,'Click again to delete',()=>{DB.posts.splice(DB.posts.indexOf(p),1);save();closeM()});
+ $('#dup').onclick=()=>{const q=JSON.parse(JSON.stringify(p));q.id=uid();q.topic+=' (copy)';p.pages.forEach((_,i)=>{if(media[p.id+'-'+i])media[q.id+'-'+i]=media[p.id+'-'+i]});DB.posts.push(q);save();saveM();openP(q.id)};
+ c.ondragover=c.ondrop=c.onclick=c.onchange=c.oninput=null;
+ if(S.tab=='d'){c.innerHTML=`<div class=two>${F('Status',sel(ST,p.status,'status'))}${F('Approval',sel(AP,p.approval,'approval'))}</div><div class=two>${F('Date (blank = idea bin)',inp('date','date'))}${F('Time',inp('time','time'))}</div>${F('Topic',inp('topic'))}${F('Hook / headline',inp('hook'))}<div class=two>${F('Content pillar',sel(pl,p.pillar,'pillar'))}${F('Format',sel(Object.keys(FC),p.format,'format'))}</div>${F('Language / regional angle',inp('lang'))}${F('Content goal',inp('goal'))}${F('Key message',`<textarea data-k=msg style="min-height:60px">${esc(p.msg)}</textarea>`)}${F('Caption',`<textarea data-k=caption style="min-height:200px" placeholder="Caption, call to action and hashtags…">${esc(p.caption)}</textarea>`)}<div><span class=mu id=cc></span> <button class=btn id=cp>Copy caption</button></div>${F('Published link',inp('link','url'))}${F('Internal notes (never shown in client PDF unless you choose)',`<textarea data-k=team>${esc(p.team)}</textarea>`)}${p.flag?`<div><span class="badge w">⚠ ${esc(p.flag)}</span></div>`:''}${(p.revs||[]).length?`<div class=mu><b>Revision history</b><br>${p.revs.map((r,i)=>`Rev ${i+1} · ${new Date(r.at).toLocaleDateString()}${r.note?' · '+esc(r.note):''}`).join('<br>')}</div>`:''}`;
+  const u=()=>$('#cc').textContent=p.caption.length+' characters';u();
+  c.oninput=c.onchange=e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value;p[k]=v;if(k=='date'){p.date=v||null;p.mon=v?v.slice(0,7):mkey()}if(k=='format'){fixPages(p);S.pi=0}if(k=='caption')u();save();if(['caption','format','date','time','status'].includes(k))preview(p);document.querySelector('.mh h3').textContent=FI[p.format]+' '+p.topic};
+  $('#cp').onclick=()=>{$('[data-k=caption]').select();try{navigator.clipboard.writeText(p.caption)}catch(e){document.execCommand('copy')}$('#cp').textContent='Copied ✓'}}
+ if(S.tab=='c'){const rl=p.format=='Reel',r=rl?'Scene':'Page',st=p.format=='Static Graphic';fixPages(p);
+  c.innerHTML=`<label class=dz>📷 Drag &amp; drop photos here, or click to browse<input type=file accept="image/*" multiple hidden id=fi></label><div class=mu>${st?'Static: the first photo is used.':'Photos fill '+r.toLowerCase()+'s in order, adding new ones as needed. Drop onto a block to replace just that one.'}</div><div class=two>${F('Photo overlay',`<select id=ovs>${[[2,'Strong'],[1,'Soft'],[0,'None']].map(([v,l])=>`<option value=${v} ${(p.ov??2)==v?'selected':''}>${l}</option>`).join('')}</select>`)}<label class=chk><input type=checkbox id=nt ${p.nt?'checked':''}> Photo only (hide text)</label></div>`+p.pages.map((g,i)=>`<div class="pgb ${i==S.pi?'cur':''}" data-i=${i}><b>${r} ${i+1}</b>${media[p.id+'-'+i]?`<div><img src="${media[p.id+'-'+i]}" style="height:56px;border-radius:8px;object-fit:cover"> <button class=btn data-rp=${i}>Remove photo</button></div>`:'<span class=mu>No photo — drop one here</span>'}${rl?`<div class=two><div class=f><label>Start (s)</label><input type=number data-t=0 value="${g.t?.[0]??0}"></div><div class=f><label>End (s)</label><input type=number data-t=1 value="${g.t?.[1]??5}"></div></div>`:''}${F('Headline',`<input type=text data-p=h value="${esc(g.h)}">`)}${F('Subhead',`<input type=text data-p=s value="${esc(g.s)}">`)}${F(rl?'Shot direction':'Body',`<textarea data-p=b>${esc(g.b)}</textarea>`)}${st?'':`<button class=btn data-rm=${i}>Delete ${r.toLowerCase()}</button>`}</div>`).join('')+(st?'':`<button class="btn p" id=ap>+ Add ${r.toLowerCase()}</button>`)+F('On-graphic CTA (last page / end card)',`<textarea data-k=ctaText>${esc(p.ctaText)}</textarea>`)+F('CTA contact line (blank = default from Settings)',inp('ctaBtn'));
+  c.ondragover=e=>e.preventDefault();c.ondrop=e=>{e.preventDefault();const g=e.target.closest('.pgb');if(e.dataTransfer.files.length)addFiles(p,e.dataTransfer.files,st?0:g?+g.dataset.i:firstEmpty(p))};
+  c.oninput=e=>{const t=e.target,g=t.closest('.pgb'),i=g?+g.dataset.i:-1;if(t.dataset.k)p[t.dataset.k]=t.value;else if(t.dataset.p){p.pages[i][t.dataset.p]=t.value;S.pi=i}else if(t.dataset.t!==undefined){(p.pages[i].t=p.pages[i].t||[0,5])[+t.dataset.t]=+t.value||0}else return;save();preview(p)};
+  c.onchange=e=>{const t=e.target;if(t.id=='fi')addFiles(p,t.files,st?0:firstEmpty(p));else if(t.id=='ovs'){p.ov=+t.value;save();preview(p)}else if(t.id=='nt'){p.nt=t.checked;save();preview(p)}};
+  c.onclick=e=>{const t=e.target;if(t.dataset.rp!==undefined){delete media[p.id+'-'+t.dataset.rp];saveM();panel(p);preview(p)}else if(t.dataset.rm!==undefined){rmPage(p,+t.dataset.rm);panel(p);preview(p)}else if(t.id=='ap'){p.pages.push({h:'',s:'',b:'',...(rl?{t:nextT(p)}:{})});S.pi=p.pages.length-1;save();panel(p);preview(p)}}}
+ if(S.tab=='a'){const lbl=()=>document.querySelector('[data-t=a]').textContent='Assets ('+p.checks.filter(Boolean).length+'/'+p.assets.length+')';
+  c.innerHTML=`<div class=mu>Photos, footage and approvals needed for this post.</div><div style="display:flex;gap:6px"><input type=text id=ai placeholder="e.g. Approved product photo" style="flex:1"><button class="btn p" id=aa>Add</button></div>`+p.assets.map((a,i)=>`<div class=chk><input type=checkbox data-ci=${i} ${p.checks[i]?'checked':''}><span style="flex:1">${esc(a)}</span><button class="btn g" data-ad=${i}>✕</button></div>`).join('');
+  c.onchange=e=>{if(e.target.dataset.ci!==undefined){p.checks[+e.target.dataset.ci]=e.target.checked;save();lbl()}};
+  c.onclick=e=>{const t=e.target;if(t.id=='aa'){const v=$('#ai').value.trim();if(v){p.assets.push(v);p.checks.push(false);save();panel(p);lbl()}}else if(t.dataset.ad!==undefined){p.assets.splice(+t.dataset.ad,1);p.checks.splice(+t.dataset.ad,1);save();panel(p);lbl()}}}}
+// ---- settings / backup
+$('#set').onclick=()=>{const s=set();$('#mod').innerHTML=`<div class=modal id=ov><div class=mb style="max-width:560px"><div class=mh><h3>Settings</h3><button class="btn p" id=x>Done</button></div><div class=pc>
+ <div class=f><label>Brand / page name</label><input type=text data-s=brand value="${esc(s.brand)}"></div><div class=f><label>Handle</label><input type=text data-s=handle value="${esc(s.handle)}"></div><div class=f><label>Default CTA contact line</label><input type=text data-s=cta value="${esc(s.cta)}"></div>
+ <div class=two><div class=f><label>Main colour</label><input type=color data-s=pri value="${s.pri}" style="width:100%;height:36px"></div><div class=f><label>Accent colour</label><input type=color data-s=acc value="${s.acc}" style="width:100%;height:36px"></div></div>
+ <div class=f><label>Logo (square image)</label><input type=file accept="image/*" id=lf> <button class="btn g" id=lr>Remove logo</button></div>
+ <div class=f><label>Content pillars (one per line)</label><textarea data-s=pillars style="min-height:150px">${esc(s.pillars.join('\n'))}</textarea></div>
+ <div><button class=btn id=bk>Download backup (.json)</button> <label class=btn style="cursor:pointer">Import backup<input type=file accept=".json" hidden id=im></label> <button class=btn id=rs>Erase everything</button></div><p class=mu>Data is stored in this browser only. Download a backup to move it to another device.</p></div></div></div>`;
+ const m=$('.pc');m.oninput=e=>{const k=e.target.dataset.s;if(!k)return;DB.settings[k]=k=='pillars'?e.target.value.split('\n').map(x=>x.trim()).filter(Boolean):e.target.value;save();apply()};
+ $('#lf').onchange=async e=>{if(e.target.files[0]){DB.settings.logo=await comp(e.target.files[0],160);save();apply()}};$('#lr').onclick=()=>{DB.settings.logo='';save();apply()};
+ $('#bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({DB,media})],{type:'application/json'}));a.download='content-tracker-backup.json';a.click()};
+ $('#im').onchange=e=>{const r=new FileReader;r.onload=()=>{try{const o=JSON.parse(r.result);DB={settings:{...DEF,...o.DB.settings},themes:o.DB.themes||{},posts:o.DB.posts||[]};media=o.media||{};save();saveM();closeM()}catch(x){alert('That file could not be read.')}};r.readAsText(e.target.files[0])};
+ $('#rs').onclick=e=>conf(e.target,'Click again to erase all',()=>{DB={settings:{...DEF},themes:{},posts:[]};media={};save();saveM();closeM()});
+ $('#x').onclick=closeM;$('#ov').onclick=e=>{if(e.target.id=='ov')closeM()}};
+// ---- client PDF
+$('#pdf').onclick=()=>{$('#mod').innerHTML=`<div class=modal id=ov><div class=mb style="max-width:480px"><div class=mh><h3>Export client PDF</h3><button class=btn id=x>Cancel</button></div><div class=pc><div class=mu>Builds a clean, paginated preview of ${esc($('#mt').textContent)}: cover, calendar overview, then one page per post. Choose what the client should see:</div>
+ ${[['det','Goal, key message & language',1],['sta','Status & approval',0],['ast','Assets needed',0],['not','Internal notes',0],['idea','Unscheduled ideas',0]].map(([k,l,d])=>`<label class=chk><input type=checkbox id=o_${k} ${d?'checked':''}> ${l}</label>`).join('')}
+ <button class="btn p" id=go>Preview &amp; save as PDF</button></div></div></div>`;
+ $('#x').onclick=closeM;$('#go').onclick=()=>{const o={};['det','sta','ast','not','idea'].forEach(k=>o[k]=$('#o_'+k).checked);$('#mod').innerHTML='';showReport(o)}};
+function showReport(o){const s=set(),k=mkey(),ps=monthPosts().sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1),L=$('#mt').textContent,th=DB.themes[k]||'';
+ const row=(l,v)=>v?`<b>${l}</b>${esc(v)}`:'';
+ let h=`<div class=rtool><span>Preview · use your browser’s print dialog and choose “Save as PDF”</span><button class=btn id=rb>← Back</button><button class="btn p" id=rpr>Print / Save as PDF</button></div>
+ <section class="rpage cv"><span class=lg style="width:70px;height:70px;font-size:28px;margin:auto">${av()}</span><p style="letter-spacing:.2em;color:var(--mu);margin:18px 0 6px">${esc(s.brand.toUpperCase())}</p><h2 style="font-size:36px">Content Calendar</h2><p style="font-size:20px;margin:0">${L}</p>${th?`<p style="max-width:460px;margin:24px auto;color:var(--mu)">${esc(th)}</p>`:''}<p class=mu style="margin-top:40px">${ps.length} posts · ${ps.filter(p=>p.format=='Reel').length} reels · ${ps.filter(p=>p.format=='Carousel').length} carousels · ${ps.filter(p=>p.format=='Static Graphic').length} static graphics</p></section>`;
+ const f=new Date(S.y,S.m,1),off=(f.getDay()+6)%7,wk=Math.ceil((off+new Date(S.y,S.m+1,0).getDate())/7);
+ h+=`<section class=rpage><h2>${L} at a glance</h2><div class=rcal>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class=hd>${d}</div>`).join('')}`;
+ for(let i=0;i<wk*7;i++){const d=new Date(S.y,S.m,1-off+i),id=iso(d);h+=`<div style="${d.getMonth()!=S.m?'opacity:.35':''}">${d.getDate()}${ps.filter(p=>p.date==id).map(p=>`<p style="--c:${FC[p.format]}">${FI[p.format]} ${esc(p.topic.slice(0,38))}<br><span class=mu>${tm(p.time)}</span></p>`).join('')}</div>`}
+ h+='</div></section>';
+ const card=p=>`<section class=rpage><div class=rh><span>${dl(p.date)} · ${dw(p.date)} · ${tm(p.time)}${(p.revs||[]).length?' · Revision '+p.revs.length:''}</span><span>${FI[p.format]} ${p.format} · ${esc(p.pillar)}</span></div><h2>${esc(p.topic)}</h2><div class=rg><div>${fb(p,'print')}</div><div class=rd>${o.det?row('Goal',p.goal)+row('Key message',p.msg)+row('Hook',p.hook)+row('Language',p.lang):''}${o.sta?row('Status',p.status)+row('Approval',p.approval):''}${o.ast&&p.assets.length?'<b>Assets needed</b>'+p.assets.map(a=>'• '+esc(a)).join('<br>'):''}${o.not?row('Internal notes',p.team):''}</div></div></section>`;
+ h+=ps.map(card).join('');
+ if(o.idea&&ideas().length)h+=`<section class=rpage><h2>Ideas under consideration</h2>${ideas().map(p=>`<p><b>${FI[p.format]} ${esc(p.topic)}</b> <span class=mu>· ${esc(p.pillar)}</span><br>${esc(p.hook)}</p>`).join('')}</section>`;
+ const r=document.createElement('div');r.id='rp';r.innerHTML=h;document.body.appendChild(r);$('#rb').onclick=()=>r.remove();$('#rpr').onclick=()=>window.print()}
+// ---- Excel import
+const COLS={date:h=>h=='date',time:h=>/posting time|^time/.test(h),pillar:h=>/pillar/.test(h),topic:h=>h=='topic',hook:h=>/hook|headline/.test(h)&&!/graphic/.test(h),format:h=>h=='format',goal:h=>/content goal|^goal/.test(h),msg:h=>/key message/.test(h),caption:h=>/caption/.test(h),cta:h=>h=='cta',tags:h=>/hashtag/.test(h),lang:h=>/language/.test(h),assets:h=>/asset|footage/.test(h),status:h=>h=='status',approval:h=>h=='approval',link:h=>/published link|^link/.test(h),notes:h=>h=='notes',gh:h=>/graphic headline/.test(h),gs:h=>/^subhead/.test(h),gb:h=>/body copy/.test(h),gc:h=>/on-graphic cta/.test(h)};
+const MONS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const pIso=v=>{if(typeof v=='number'&&v>20000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);if(v instanceof Date)return iso(v);const m=String(v).match(/\d{4}-\d{2}-\d{2}/);return m?m[0]:null};
+const pTime=v=>{if(typeof v=='number'){const m=Math.round((v%1)*1440);return pad(Math.floor(m/60)%24)+':'+pad(m%60)}const m=String(v).match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);if(m){let h=+m[1];if(m[3])h=h%12+(m[3].toLowerCase()=='pm'?12:0);return pad(h)+':'+m[2]}return '11:00'};
+function items(t,pre){const o={};t=String(t||'').trim();if(!t)return o;const ms=[...t.matchAll(new RegExp('(?:^|\\s)'+pre+'(\\d+)\\s*(\\([^)]*\\))?:\\s','g'))];ms.forEach((m,k)=>{const end=k+1<ms.length?ms[k+1].index:t.length;o[+m[1]]=[t.slice(m.index+m[0].length,end).trim(),m[2]||'']});return o}
+const clean=s=>String(s||'').replace(/\s*Note:[\s\S]*$/,'').trim();
+function parseRows(rows,themeRows){
+ const hi=rows.findIndex((x,i)=>i<25&&x.filter(c=>/^(date|topic|caption copywriting|format)$/i.test(String(c).trim())).length>=3);if(hi<0)return null;
+ const H=rows[hi].map(c=>String(c).trim().toLowerCase()),C={};for(const k in COLS){const i=H.findIndex(COLS[k]);if(i>=0)C[k]=i}
+ const g=(r,k)=>C[k]===undefined||r[C[k]]==null?'':r[C[k]];let theme='';
+ for(const x of themeRows||[]){const j=x.findIndex(c=>/^monthly theme/i.test(String(c).trim()));if(j>=0&&x[j+1]){theme=String(x[j+1]);break}}
+ const posts=[];
+ for(const r of rows.slice(hi+1)){const topic=String(g(r,'topic')).trim();if(!topic)continue;
+  const rd=g(r,'date');let date=pIso(rd),mn=null;if(!date&&typeof rd=='string')mn=MONS.findIndex(m=>rd.toLowerCase().includes(m));
+  const hook=String(g(r,'hook')).trim();let fmt=/reel/i.test(g(r,'format'))?'Reel':/carousel/i.test(g(r,'format'))?'Carousel':'Static Graphic',flag='';
+  const gh=String(g(r,'gh')),gs=String(g(r,'gs')),gb=String(g(r,'gb'));let pre=fmt=='Reel'?'S':'P';
+  if(fmt=='Static Graphic'&&/(^|\s)P2\s*:/.test(gh)){fmt='Carousel';pre='P';flag='Sheet lists this as a static graphic but it has several pages, so it is previewed as a carousel.'}
+  const ih=items(gh,pre),is=items(gs,pre),ib=items(gb,pre);let pages=[],visual='';
+  if(fmt=='Static Graphic'){let b=gb;const mv=b.match(/Visual:([\s\S]*)$/);if(mv){visual=mv[1].trim();b=b.slice(0,mv.index)}pages=[{h:gh||hook,s:gs,b:b.trim()}]}
+  else if(Object.keys(ih).length){Object.keys(ih).map(Number).sort((a,b)=>a-b).forEach(n=>{const pg={h:ih[n][0],s:(is[n]||[''])[0],b:clean((ib[n]||[''])[0])},t=(ih[n][1]||'').match(/(\d+)\s*[–-]\s*(\d+)\s*s/);if(t)pg.t=[+t[1],+t[2]];pages.push(pg)})}
+  else{pages=[{h:gh||hook||topic,s:gs,b:gb}];if(fmt!='Static Graphic')flag=(flag+' No per-page/scene copy found in the sheet; add pages in Graphic copy.').trim()}
+  let cta=String(g(r,'gc')||g(r,'cta'));const mc=cta.match(/\((?:CTA PAGE|END CARD)\)\s*:\s*([\s\S]*)$/);if(mc)cta=mc[1];let btn='';const nl=cta.indexOf('\n');
+  if(nl>=0){btn=cta.slice(nl+1);cta=cta.slice(0,nl)}else{const m2=cta.match(/\s+Message [^|]{0,40}\|/);if(m2){btn=cta.slice(m2.index);cta=cta.slice(0,m2.index)}}
+  btn=btn.replace(/\s*\|\s*/g,' · ').trim();
+  let assets=String(g(r,'assets')).replace(/^(Client Support \/ Assets Needed:|Please provide)\s*/i,'').split(';').map(x=>x.trim().replace(/\.$/,'')).filter(Boolean);if(assets.length==1)assets=assets[0].split(/\.\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean);
+  let st=String(g(r,'status')||'Planned').trim(),ap=String(g(r,'approval')||'For Review').trim();if(/need vo|edited/i.test(st+ap)){st='In Production';ap='For Review'}if(!ST.includes(st))st='Planned';if(!AP.includes(ap))ap='For Review';
+  let caption=String(g(r,'caption')).trim();const tg=String(g(r,'tags')).trim();if(tg&&!caption.includes(tg.split(/\s+/)[0]))caption+='\n\n'+tg;
+  const team=[String(g(r,'notes')).trim(),visual&&'Visual direction: '+visual].filter(Boolean).join('\n\n');
+  posts.push({id:uid(),date,mon:date?date.slice(0,7):null,mn,time:pTime(g(r,'time')),pillar:String(g(r,'pillar')).trim()||set().pillars[0],topic,hook,format:fmt,goal:String(g(r,'goal')).trim(),msg:String(g(r,'msg')).trim(),caption,lang:String(g(r,'lang')||'English').trim(),assets,checks:assets.map(()=>false),status:st,approval:ap,link:String(g(r,'link')).trim(),team,pages,ctaText:cta.trim(),ctaBtn:btn,ov:2,flag,revs:[]})}
+ const ds=posts.filter(p=>p.date).map(p=>p.date).sort(),y0=+(ds[0]||mkey()).slice(0,4),m0=+(ds[0]||mkey()+'-01').slice(5,7)-1;
+ posts.forEach(p=>{if(!p.mon){p.mon=p.mn>=0&&p.mn!==null?(p.mn<m0?y0+1:y0)+'-'+pad(p.mn+1):(ds[0]||mkey()).slice(0,7)}delete p.mn});
+ return{posts,theme}}
+let IMP=null;
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),5000)};
+async function readFile(f){if(!window.XLSX)return toast('The Excel reader could not load. Connect to the internet once and try again.');
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});let res=null,sheet='';
+  for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});const rt=wb.SheetNames.flatMap(m=>XLSX.utils.sheet_to_json(wb.Sheets[m],{header:1,defval:''}));res=parseRows(r,rt);if(res){sheet=n;break}}
+  if(!res||!res.posts.length)return toast('No content calendar found. The sheet needs columns such as Date, Topic, Format and Caption.');
+  IMP={...res,file:f.name,sheet};reviewImp()}catch(e){toast('That file could not be read.')}}
+function reviewImp(){const I=IMP;I.posts.forEach(n=>{n.dup=DB.posts.find(q=>q.topic.trim().toLowerCase()==n.topic.trim().toLowerCase()&&(q.date||q.mon||'').slice(0,7)==n.mon);n.on=true});
+ $('#mod').innerHTML=`<div class=modal id=ov><div class=mb style="max-width:760px"><div class=mh><h3>Import “${esc(I.file)}”</h3><button class=btn id=x>Cancel</button><button class="btn p" id=svi>Save to tracker</button></div><div class=pc><div class=mu>${I.posts.length} posts found in sheet “${esc(I.sheet)}”. Untick any you don’t want. Posts already in the tracker are <b>updated</b> (your photos and notes are kept). Everything stays editable after saving.</div>${I.theme?`<label class=chk><input type=checkbox id=ith checked> Use monthly theme: ${esc(I.theme)}</label>`:''}<div class=tw><table><tr><th><th>Date<th>Format<th>Topic<th></tr>${I.posts.map((n,i)=>`<tr><td><input type=checkbox data-i=${i} checked><td>${n.date?dl(n.date):'Idea bin'}<td>${FI[n.format]} ${n.format}<td>${esc(n.topic)}<td><span class="badge ${n.dup?'w':'g'}">${n.dup?'Update':'New'}</span></tr>`).join('')}</table></div></div></div></div>`;
+ $('#x').onclick=()=>{IMP=null;$('#mod').innerHTML=''};$('.pc').onchange=e=>{if(e.target.dataset.i!==undefined)I.posts[+e.target.dataset.i].on=e.target.checked};$('#svi').onclick=commitImp}
+function commitImp(){const I=IMP,now=new Date().toISOString();let add=0,upd=0,first=null;
+ I.posts.filter(n=>n.on).forEach(n=>{const d=n.dup,{dup,on,...p}=n;
+  if(d){Object.assign(d,{date:p.date,mon:p.mon,time:p.time,pillar:p.pillar,topic:p.topic,hook:p.hook,format:p.format,goal:p.goal,msg:p.msg,caption:p.caption,lang:p.lang,checks:p.assets.map((a,i)=>d.assets[i]==a?!!d.checks[i]:false),assets:p.assets,pages:p.pages,ctaText:p.ctaText,ctaBtn:p.ctaBtn||d.ctaBtn,flag:p.flag});fixPages(d);d.revs=d.revs||[];d.revs.push({at:now,note:'Updated from Excel'});upd++}
+  else{p.saved=now;fixPages(p);DB.posts.push(p);add++}
+  if(p.pillar&&!set().pillars.includes(p.pillar))set().pillars.push(p.pillar);if(!first&&p.date)first=p.date});
+ if($('#ith')?.checked&&I.theme)DB.themes[(first||mkey()+'-01').slice(0,7)]=I.theme;
+ save();IMP=null;$('#mod').innerHTML='';if(first){S.y=+first.slice(0,4);S.m=+first.slice(5,7)-1}draw();toast(`Saved: ${add} new, ${upd} updated. Click any post to edit, add media or revise.`)}
+$('#imp').onclick=()=>$('#xf').click();$('#xf').onchange=e=>{if(e.target.files[0])readFile(e.target.files[0]);e.target.value=''};
+document.addEventListener('change',e=>{if(e.target.classList?.contains('xin')&&e.target.files[0])readFile(e.target.files[0])});
+window.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+window.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.(xlsx|xlsm|xls|csv)$/i.test(f.name))readFile(f)});
+
+draw();
+</script></body></html>
